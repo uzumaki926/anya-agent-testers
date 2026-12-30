@@ -157,8 +157,12 @@ jobs:
         with: { node-version: 20 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
+      - name: Set up Android SDK packages (API 36 & Build Tools 35.0.0)
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4   # Gradle cache between runs
-        with: { cache-read-only: false }
+        with: { gradle-version: "8.11.1", cache-read-only: false }
       - uses: actions/cache@v4
         with:
           path: ~/.npm
@@ -258,7 +262,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 10   # model usage: see "Costs and limits" in the README
+      max-parallel: 2   # model usage: see "Costs and limits" in the README
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.android) }}
     steps:

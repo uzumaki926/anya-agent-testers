@@ -46,7 +46,9 @@ else build_args || exit 1; case "$FW" in
     OUT=$(find "$RUNNER_TEMP/maui" -name '*-Signed.apk' | head -1) ;;
   kmp|native)
     D=.; [ -x ./gradlew ] || D=android
-    (cd "$D" && chmod +x gradlew && q ./gradlew assembleDebug --build-cache ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}) || fail; OUT=$(apk "$D" debug) ;;
+    # Use the wrapper only when gradle-wrapper.jar is committed; otherwise the Gradle on PATH.
+    GR=./gradlew; [ -f "$D/gradle/wrapper/gradle-wrapper.jar" ] || GR=gradle
+    (cd "$D" && [ -x gradlew ] && chmod +x gradlew; q $GR assembleDebug --build-cache ${BUILD_ARGV[@]+"${BUILD_ARGV[@]}"}) || fail; OUT=$(apk "$D" debug) ;;
   *) echo "::error::Unknown framework $FW"; exit 1 ;;
 esac; fi
 [ -n "${OUT:-}" ] && [ -f "$OUT" ] || { echo "::error::No APK found after the $FW build"; exit 1; }
